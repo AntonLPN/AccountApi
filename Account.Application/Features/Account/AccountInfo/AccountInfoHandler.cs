@@ -6,6 +6,7 @@ using Ardalis.Result;
 using Ardalis.SharedKernel;
 using Microsoft.Extensions.Logging;
 
+
 namespace Account.Application.Features.Account.AccountInfo;
 
 public class AccountInfoHandler(ILogger<AccountInfoHandler> logger, IRepository<AppUser> userRepository)
@@ -26,6 +27,7 @@ public class AccountInfoHandler(ILogger<AccountInfoHandler> logger, IRepository<
                 return Result<AccountInfoResult>.NotFound("User not found");
             var result = new AccountInfoResult
             {
+                Phone = user.PhoneNumber,
                 Email = user.Email,
                 Name = user.Name,
                 Surname = user.Surname,

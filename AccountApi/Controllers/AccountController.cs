@@ -1,10 +1,13 @@
+using System.Security.Claims;
 using Account.Application.Features.Account.AccountInfo;
 using Account.Application.Features.Account.ChekEmailAvailability;
 using Account.Application.Features.Account.ConfirmEmail;
 using Account.Application.Features.Account.IsEmailVerified;
 using Account.Application.Features.Account.SendEmailVerification;
 using Account.Application.Features.Account.Setup2Fa;
+using Account.Application.Features.Account.UpdateAccountData;
 using AccountApi.Authorization;
+using AccountApi.Extensions;
 using AccountApi.Models.RequestModels;
 using AccountApi.Models.ResponseModels;
 using Ardalis.Result;
@@ -83,6 +86,32 @@ public class AccountController(IMediator mediator) : ControllerBase
     }
 
     [AuthorizeJWT]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [HttpPatch("update-account-data")]
+    public async Task<IActionResult> UpdateAccountData([FromBody] UpdateAccountDataRequest model)
+    {
+        if (!TryGetUserId(out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var res = await mediator.Send(new UpdateAccountDataCommand(
+            userId.ToString(),
+            model.FirstName,
+            model.LastName,
+            model.IsTwoFactorEnable
+        ));
+        if (res.IsSuccess)
+        {
+            return Ok(res.Value);
+        }
+
+        return this.HandleErrorResult(res);
+    }
+
+    [AuthorizeJWT]
     [ProducesResponseType<AccountInfoResult>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -119,4 +148,7 @@ public class AccountController(IMediator mediator) : ControllerBase
 
         return Ok();
     }
+    
+    private bool TryGetUserId(out Guid userId) =>
+        Guid.TryParse(User.FindFirstValue("sub"), out userId);
 }
