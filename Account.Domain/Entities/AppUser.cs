@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.Security.Cryptography;
+using System.Text;
 using Account.Domain.DTOs;
 using Account.Domain.Events;
 using Account.Domain.Models;
@@ -170,5 +171,24 @@ public class AppUser : AggregateRoot
             throw new InvalidOperationException("User is blocked");
         if (IsDeleted)
             throw new InvalidOperationException("User is deleted");
+    }
+
+    public bool VerifyPassword(string requestOldPassword)
+    {
+        if (string.IsNullOrWhiteSpace(requestOldPassword) ||
+            string.IsNullOrWhiteSpace(PasswordHash))
+            return false;
+
+        var requestHash = SHA256.HashData(Encoding.UTF8.GetBytes(requestOldPassword));
+
+        try
+        {
+            var storedHash = Convert.FromBase64String(PasswordHash);
+            return CryptographicOperations.FixedTimeEquals(requestHash, storedHash);
+        }
+        catch (FormatException)
+        {
+            return false;
+        }
     }
 }

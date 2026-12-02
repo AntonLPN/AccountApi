@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using Account.Application.Features.Account.ChangePassword;
+using Account.Application.Features.Account.ChangePassword.ChangePasswordByToken;
 using Account.Application.Features.Account.ConfirmEmail;
 using Account.Application.Features.Account.CreateApiKey;
 using Account.Application.Features.Account.DeleteApiKey;
@@ -252,7 +253,7 @@ public class AuthController(IMediator mediator) : ControllerBase
     {
         if (!TryGetUserId(out var userId))
         {
-            return Unauthorized();
+            return NotFound("UserId in credentials not found");
         }
         var emailClaim = User.FindFirst("email")?.Value;
         if (string.IsNullOrWhiteSpace(emailClaim))
@@ -300,14 +301,14 @@ public class AuthController(IMediator mediator) : ControllerBase
 
     [AuthorizeJWT]
     [HttpPost("change-password")]
-    [ProducesResponseType(typeof(ChangePasswordResult), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ChangePasswordByTokenResult), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordRequestModel model)
     {
         var emailClaim = User.FindFirst("email")?.Value;
         if (string.IsNullOrWhiteSpace(emailClaim))
             return BadRequest("User not found");
-        var cmd = new ChangePasswordCommand(emailClaim, model.NewPassword, model.PendingToken);
+        var cmd = new ChangePasswordByTokenCommand(emailClaim, model.NewPassword, model.PendingToken);
         var res = await mediator.Send(cmd);
         return Ok(res.Value);
     }

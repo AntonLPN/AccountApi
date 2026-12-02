@@ -1,10 +1,10 @@
 using FluentValidation;
 
-namespace Account.Application.Features.Account.ChangePassword;
+namespace Account.Application.Features.Account.ChangePassword.ChangePasswordByToken;
 
-public class ChangePasswordCommandValidator : AbstractValidator<ChangePasswordCommand>
+public class ChangePasswordByTokenCommandValidator : AbstractValidator<ChangePasswordByTokenCommand>
 {
-    public ChangePasswordCommandValidator()
+    public ChangePasswordByTokenCommandValidator()
     {
         RuleFor(x => x.Email)
             .NotEmpty().WithMessage("Email is required")

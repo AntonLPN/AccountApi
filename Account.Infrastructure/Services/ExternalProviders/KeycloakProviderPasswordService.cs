@@ -16,4 +16,11 @@ public class KeycloakProviderPasswordService(
         ArgumentException.ThrowIfNullOrEmpty(newPassword);
         return keycloakHttpClient.ChangePasswordByEmailAsync(email, newPassword, keyCloakOptions.Value);
     }
+
+    public Task<Result> RollbackPasswordChangeAsync(string email, string oldPassword)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(email);
+        ArgumentException.ThrowIfNullOrEmpty(oldPassword);
+        return keycloakHttpClient.ChangePasswordByEmailAsync(email, oldPassword, keyCloakOptions.Value);
+    }
 }
