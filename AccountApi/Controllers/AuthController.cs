@@ -141,25 +141,6 @@ public class AuthController(IMediator mediator) : ControllerBase
         return Ok();
     }
 
-    [PreAuthOnly]
-    [HttpPost("otp-code-verification")]
-    [ProducesResponseType(typeof(OtpConfirmationResult), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [EnableRateLimiting(RateLimiterPolices.VerifyOtpPolicy)]
-    public async Task<IActionResult> OtpCodeVerification([FromBody] OtpCodeVerificationRequestModel model)
-    {
-        var emailClaim = User.FindFirst("email")?.Value;
-        if (string.IsNullOrWhiteSpace(emailClaim))
-            return BadRequest("User not found");
-
-        var cmd = new OtpCodeVerificationCommand(emailClaim, model.OtpCode);
-        var res = await mediator.Send(cmd);
-        if (!res.IsSuccess)
-            return BadRequest(res.Errors);
-
-        SetRefreshTokenCookie(res.Value?.Token?.RefreshToken);
-        return Ok(res.Value);
-    }
 
     [PreAuthOnly]
     [HttpPost("change-password-otp-code-verification")]
@@ -205,6 +186,97 @@ public class AuthController(IMediator mediator) : ControllerBase
         var res = await mediator.Send(new GenerateOtpCodeCommand(model.Email));
         return this.HandleErrorResult(res);
     }
+
+    [PreAuthOnly]
+    [HttpPost("otp-code-verification")]
+    [ProducesResponseType(typeof(OtpConfirmationResult), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [EnableRateLimiting(RateLimiterPolices.VerifyOtpPolicy)]
+    public async Task<IActionResult> OtpCodeVerification([FromBody] OtpCodeVerificationRequestModel model)
+    {
+        var emailClaim = User.FindFirst("email")?.Value;
+        if (string.IsNullOrWhiteSpace(emailClaim))
+            return BadRequest("User not found");
+
+        var cmd = new OtpCodeVerificationCommand(emailClaim, model.OtpCode);
+        var res = await mediator.Send(cmd);
+        if (!res.IsSuccess)
+            return BadRequest(res.Errors);
+
+        SetRefreshTokenCookie(res.Value?.Token?.RefreshToken);
+        return Ok(res.Value);
+    }
+
+    [AuthorizeJWT]
+    [HttpPost("auth-request-otp-code")]
+    [ProducesResponseType(typeof(GenerateOtpCodeResult), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> AuthorizeGenerateOtpCode()
+    {
+        var email = User.FindFirst("email")?.Value;
+        if (string.IsNullOrWhiteSpace(email))
+            return BadRequest("User not found");
+        var res = await mediator.Send(new GenerateOtpCodeCommand(email));
+        if (res.IsSuccess)
+            return Ok();
+        return this.HandleErrorResult(res);
+    }
+
+
+    [AuthorizeJWT]
+    [HttpPost("auth-otp-code-verification")]
+    [ProducesResponseType(typeof(OtpConfirmationResult), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [EnableRateLimiting(RateLimiterPolices.VerifyOtpPolicy)]
+    public async Task<IActionResult> AuthOtpCodeVerification([FromBody] OtpCodeVerificationRequestModel model)
+    {
+        var emailClaim = User.FindFirst("email")?.Value;
+        if (string.IsNullOrWhiteSpace(emailClaim))
+            return BadRequest("User not found");
+
+        var cmd = new OtpCodeVerificationCommand(emailClaim, model.OtpCode);
+        var res = await mediator.Send(cmd);
+        if (res.IsSuccess)
+            return Ok("OTP code verified successfully");
+        return this.HandleErrorResult(res);
+    }
+    
+    [AuthorizeJWT]
+    [HttpPost("confirm-email-by-otp")]
+    [ProducesResponseType(typeof(OtpConfirmationResult), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [EnableRateLimiting(RateLimiterPolices.VerifyOtpPolicy)]
+    public async Task<IActionResult> ConfirmEmailByOtp([FromBody] OtpCodeVerificationRequestModel model)
+    {
+        var emailClaim = User.FindFirst("email")?.Value;
+        if (string.IsNullOrWhiteSpace(emailClaim))
+            return BadRequest("User not found");
+
+        var cmd = new OtpCodeVerificationCommand(emailClaim, model.OtpCode);
+        var res = await mediator.Send(cmd);
+        if (res.IsSuccess)
+        {
+            
+            return Ok("OTP code verified successfully");
+        }
+        return this.HandleErrorResult(res);
+    }
+
+    [AuthorizeJWT]
+    [HttpPost("auth-otp-code-resend")]
+    [ProducesResponseType(typeof(bool), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [EnableRateLimiting(RateLimiterPolices.VerifyOtpPolicy)]
+    public async Task<IActionResult> AuthorizeResendOtpCode()
+    {
+        var emailClaim = User.FindFirst("email")?.Value;
+        if (string.IsNullOrWhiteSpace(emailClaim))
+            return BadRequest("User not found");
+
+        var res = await mediator.Send(new ResendOtpCodeCommand(emailClaim));
+        return this.HandleErrorResult(res);
+    }
+
 
     //flow forgot-password (generate otp under the hood)-> change-password-otp-code-verification ->change-password
     [AllowAnonymous]

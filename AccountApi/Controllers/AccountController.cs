@@ -52,13 +52,14 @@ public class AccountController(IMediator mediator) : ControllerBase
 
         return Ok("Check your email for verification link");
     }
+    
 
     [AllowAnonymous]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [HttpGet("verify-email")]
     public async Task<IActionResult> ConfirmEmail([FromQuery] string token)
     {
-        var cmd = new ConfirmEmailCommand(token);
+        var cmd = new ConfirmEmailByTokenCommand(token);
         var res = await mediator.Send(cmd);
         if (!res.IsSuccess)
             return BadRequest(res.Errors);
