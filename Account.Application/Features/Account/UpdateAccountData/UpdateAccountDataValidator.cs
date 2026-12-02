@@ -7,8 +7,7 @@ public class UpdateAccountDataValidator : AbstractValidator<UpdateAccountDataCom
     public UpdateAccountDataValidator()
     {
         RuleFor(x => x.UserId)
-            .NotEmpty().WithMessage("UserId is required")
-            .MaximumLength(256);
+            .NotEmpty().WithMessage("UserId is required");
 
         RuleFor(x => x.FirstName)
             .MaximumLength(256);

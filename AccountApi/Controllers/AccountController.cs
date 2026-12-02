@@ -52,7 +52,7 @@ public class AccountController(IMediator mediator) : ControllerBase
 
         return Ok("Check your email for verification link");
     }
-    
+
 
     [AllowAnonymous]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -99,14 +99,15 @@ public class AccountController(IMediator mediator) : ControllerBase
         }
 
         var res = await mediator.Send(new UpdateAccountDataCommand(
-            userId.ToString(),
+            userId,
             model.FirstName,
             model.LastName,
+            model.Phone,
             model.IsTwoFactorEnable
         ));
         if (res.IsSuccess)
         {
-            return Ok(res.Value);
+            return Ok();
         }
 
         return this.HandleErrorResult(res);
@@ -127,10 +128,10 @@ public class AccountController(IMediator mediator) : ControllerBase
         var resInfo = await mediator.Send(new AccountInfoCommand(email));
         if (!resInfo.IsSuccess)
             return BadRequest(resInfo.Errors);
-        
+
         return Ok(resInfo.Value);
     }
-    
+
     [AuthorizeJWT]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -149,7 +150,7 @@ public class AccountController(IMediator mediator) : ControllerBase
 
         return Ok();
     }
-    
+
     private bool TryGetUserId(out Guid userId) =>
         Guid.TryParse(User.FindFirstValue("sub"), out userId);
 }

@@ -24,6 +24,7 @@ public class UpdateAccountDataHandler(ILogger<UpdateAccountDataHandler> logger, 
             // Update user properties based on the request
             user.Name = request.FirstName ?? user.Name;
             user.Surname = request.LastName ?? user.Surname;
+            user.PhoneNumber = request.Phone ?? user.PhoneNumber;
             user.IsTwoFactorEnabled = request.IsTwoFactorEnable;
             await repository.UpdateAsync(user, cancellationToken);
 

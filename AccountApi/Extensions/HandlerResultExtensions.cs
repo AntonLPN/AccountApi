@@ -11,7 +11,6 @@ public static class HandlerResultExtensions
     {
         return result.Status switch
         {
-            ResultStatus.Ok => controller.Ok(result.Value),
             ResultStatus.Error => controller.BadRequest(result.Errors),
             ResultStatus.NotFound => controller.NotFound(result.Errors),
             ResultStatus.Unauthorized => controller.Unauthorized(result.Errors),

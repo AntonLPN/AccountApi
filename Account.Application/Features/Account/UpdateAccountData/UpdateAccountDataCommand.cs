@@ -3,5 +3,10 @@ using Ardalis.SharedKernel;
 
 namespace Account.Application.Features.Account.UpdateAccountData;
 
-public record UpdateAccountDataCommand(string UserId, string? FirstName, string? LastName, bool IsTwoFactorEnable)
+public record UpdateAccountDataCommand(
+    Guid UserId,
+    string? FirstName,
+    string? LastName,
+    string? Phone,
+    bool IsTwoFactorEnable)
     : ICommand<Result>;

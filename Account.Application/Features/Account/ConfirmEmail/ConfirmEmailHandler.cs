@@ -16,7 +16,7 @@ public class ConfirmEmailHandler(
     public async Task<Result<bool>> Handle(ConfirmEmailCommand request, CancellationToken cancellationToken)
     {
         Guard.Against.Null(request, nameof(request));
-        Guard.Against.NullOrEmpty(request.UserId, nameof(request.UserId));
+        Guard.Against.Default(request.UserId, nameof(request.UserId));
         try
         {
             var user = await userRepository.GetByIdAsync(request.UserId, cancellationToken);

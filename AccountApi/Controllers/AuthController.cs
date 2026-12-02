@@ -1,4 +1,6 @@
+using System.Security.Claims;
 using Account.Application.Features.Account.ChangePassword;
+using Account.Application.Features.Account.ConfirmEmail;
 using Account.Application.Features.Account.CreateApiKey;
 using Account.Application.Features.Account.DeleteApiKey;
 using Account.Application.Features.Account.ForgotPassword;
@@ -248,18 +250,21 @@ public class AuthController(IMediator mediator) : ControllerBase
     [EnableRateLimiting(RateLimiterPolices.VerifyOtpPolicy)]
     public async Task<IActionResult> ConfirmEmailByOtp([FromBody] OtpCodeVerificationRequestModel model)
     {
+        if (!TryGetUserId(out var userId))
+        {
+            return Unauthorized();
+        }
         var emailClaim = User.FindFirst("email")?.Value;
         if (string.IsNullOrWhiteSpace(emailClaim))
             return BadRequest("User not found");
 
         var cmd = new OtpCodeVerificationCommand(emailClaim, model.OtpCode);
         var res = await mediator.Send(cmd);
-        if (res.IsSuccess)
-        {
-            
-            return Ok("OTP code verified successfully");
-        }
-        return this.HandleErrorResult(res);
+        if (!res.IsSuccess) return this.HandleErrorResult(res);
+        var confirmEmailRes = await mediator.Send(new ConfirmEmailCommand(userId));
+        if(!confirmEmailRes.IsSuccess)
+            return this.HandleErrorResult(confirmEmailRes);
+        return Ok("OTP code verified successfully");
     }
 
     [AuthorizeJWT]
@@ -354,4 +359,7 @@ public class AuthController(IMediator mediator) : ControllerBase
 
         Response.Cookies.Append("refreshToken", refreshToken, WebSettings.GetCookieOptions());
     }
+    
+    private bool TryGetUserId(out Guid userId) =>
+        Guid.TryParse(User.FindFirstValue("sub"), out userId);
 }
