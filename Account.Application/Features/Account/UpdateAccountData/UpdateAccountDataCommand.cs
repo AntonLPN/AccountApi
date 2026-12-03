@@ -8,5 +8,5 @@ public record UpdateAccountDataCommand(
     string? FirstName,
     string? LastName,
     string? Phone,
-    bool IsTwoFactorEnable)
+    bool IsTwoFactorEnabled)
     : ICommand<Result>;

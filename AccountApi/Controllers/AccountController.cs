@@ -156,7 +156,7 @@ public class AccountController(IMediator mediator) : ControllerBase
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [HttpPut("update-password")]
+    [HttpPatch("update-password")]
     public async Task<IActionResult> UpdatePassword([FromBody] UpdatePasswordRequest model)
     {
         if (!TryGetUserId(out var userId))

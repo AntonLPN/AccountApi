@@ -21,11 +21,13 @@ public class UpdateAccountDataHandler(ILogger<UpdateAccountDataHandler> logger, 
                 return Result.NotFound("User not found");
             }
 
-            // Update user properties based on the request
-            user.Name = request.FirstName ?? user.Name;
-            user.Surname = request.LastName ?? user.Surname;
-            user.PhoneNumber = request.Phone ?? user.PhoneNumber;
-            user.IsTwoFactorEnabled = request.IsTwoFactorEnable;
+            user.UpdateAccountData(new AppUserUpdateParams
+            {
+                Name = request.FirstName,
+                Surname = request.LastName,
+                PhoneNumber = request.Phone,
+                IsTwoFactorEnabled = request.IsTwoFactorEnabled
+            });
             await repository.UpdateAsync(user, cancellationToken);
 
             return Result.Success();

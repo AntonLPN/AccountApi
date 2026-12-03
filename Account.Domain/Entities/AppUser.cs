@@ -26,7 +26,7 @@ public class AppUser : AggregateRoot
     public string? ProviderName { get; set; } = "my-corporate-ad"; //Google, Aple, etc.
     public bool IsBlocked { get; set; }
     public DateTime CreatedAt { get; init; }
-    public DateTime? FirstLoginAt { get; set; }
+    public DateTime? UpdatedAt { get; set; }
     public DateTime? LastLoginAt { get; set; }
     public DateTime? LastLogoutAt { get; set; }
 
@@ -84,6 +84,16 @@ public class AppUser : AggregateRoot
             user.Language));
         return user;
     }
+    
+    public void UpdateAccountData(AppUserUpdateParams updateParams)
+    {
+        Guard.Against.Null(updateParams);
+        Name = string.IsNullOrEmpty(updateParams.Name) ? Name : updateParams.Name;
+        Surname = string.IsNullOrEmpty(updateParams.Surname) ? Surname : updateParams.Surname;
+        PhoneNumber = string.IsNullOrEmpty(updateParams.PhoneNumber) ? PhoneNumber : updateParams.PhoneNumber;
+        IsTwoFactorEnabled = updateParams.IsTwoFactorEnabled ?? IsTwoFactorEnabled;
+        UpdatedAt = DateTime.UtcNow;
+    }
 
     private static string GenerateReadableCode(int length = 6)
     {
@@ -104,12 +114,14 @@ public class AppUser : AggregateRoot
     {
         Guard.Against.NullOrWhiteSpace(newHashPassword);
         PasswordHash = newHashPassword;
+        UpdatedAt = DateTime.UtcNow;
         AddDomainEvent(new PasswordChangedDomainEvent(Id));
     }
 
     public void ConfirmEmail()
     {
         EmailConfirmed = true;
+        UpdatedAt = DateTime.UtcNow;
         AddDomainEvent(new EmailConfirmedDomainEvent(Id));
     }
 
@@ -154,6 +166,7 @@ public class AppUser : AggregateRoot
     public void SetTwoFactor(bool isEnable)
     {
         IsTwoFactorEnabled = isEnable;
+        UpdatedAt = DateTime.UtcNow;
     }
 
     #endregion
@@ -191,4 +204,12 @@ public class AppUser : AggregateRoot
             return false;
         }
     }
+}
+
+public class AppUserUpdateParams
+{
+    public string? Name { get; set; }
+    public string? Surname { get; set; }
+    public string? PhoneNumber { get; set; }
+    public bool? IsTwoFactorEnabled { get; set; }
 }
