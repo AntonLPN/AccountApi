@@ -85,7 +85,33 @@ services:
       retries: 10
     networks:
       - observability-net
-
+  # ---------------------------------------------------------------------------
+  # MinIO
+  # ---------------------------------------------------------------------------
+  minio:
+    image: scnd/minio-mirror:RELEASE.2025-09-07T16-13-09Z
+    platform: linux/amd64          # образ только под amd64; на Apple Silicon запустится через эмуляцию
+    container_name: minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadminpassword
+    ports:
+      - "127.0.0.1:9000:9000"      # S3 API
+      - "127.0.0.1:9001:9001"      # веб-консоль
+    volumes:
+      - minio-data:/data
+    healthcheck:
+      test: [ "CMD", "mc", "ready", "local" ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - observability-net
+  # ---------------------------------------------------------------------------
+  # Prometheus, Grafana, Tempo, Seq
+  # ---------------------------------------------------------------------------
   prometheus:
     image: prom/prometheus:latest
     restart: unless-stopped
@@ -185,6 +211,7 @@ networks:
 
 volumes:
   mysql-data:
+  minio-data:
   prometheus-data:
   grafana-data:
   seq-data:
