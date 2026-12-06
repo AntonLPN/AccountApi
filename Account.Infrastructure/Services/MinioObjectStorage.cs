@@ -1,6 +1,7 @@
 ﻿using System.Collections.Concurrent;
 using Account.Domain.Interfaces;
 using Account.Infrastructure.Configuration;
+using Ardalis.GuardClauses;
 using Microsoft.Extensions.Options;
 using Minio;
 using Minio.DataModel.Args;
@@ -24,14 +25,19 @@ public sealed class MinioObjectStorage(
         string contentType,
         CancellationToken cancellationToken)
     {
-        var bucket = string.IsNullOrWhiteSpace(bucketName) ? _options.DefaultBucket : bucketName;
-        await EnsureBucketAsync(bucket, cancellationToken);
+        Guard.Against.NullOrEmpty(bucketName, nameof(bucketName));
+        Guard.Against.NullOrEmpty(objectKey, nameof(objectKey));
+        Guard.Against.Null(content, nameof(content));
+        Guard.Against.Default(contentLength, nameof(contentLength));
+        Guard.Against.NullOrEmpty(contentType, nameof(contentType));
+        
+        await EnsureBucketAsync(bucketName, cancellationToken);
 
         if (content.CanSeek && content.Position > 0)
             content.Position = 0;
 
         var args = new PutObjectArgs()
-            .WithBucket(bucket)
+            .WithBucket(bucketName)
             .WithObject(objectKey)
             .WithStreamData(content)
             .WithObjectSize(contentLength)

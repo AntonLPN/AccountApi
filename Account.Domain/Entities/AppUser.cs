@@ -23,6 +23,7 @@ public class AppUser : AggregateRoot
     public string? PasswordHash { get; set; } = "";
     public LanguageType Language { get; set; }
 
+    public string? AvatarObjectKey { get; set; }
     public string? ProviderName { get; set; } = "my-corporate-ad"; //Google, Aple, etc.
     public bool IsBlocked { get; set; }
     public DateTime CreatedAt { get; init; }
@@ -44,6 +45,13 @@ public class AppUser : AggregateRoot
     public ICollection<LoginAudit> LoginAudits { get; set; } = [];
     public ICollection<LogoutAudit> LogoutAudits { get; set; } = [];
     public ICollection<OtpSessions> OtpSessions { get; set; } = [];
+    
+    public enum LanguageType
+    {
+        en,
+        ua,
+        ru
+    }
 
     public static AppUser Create(AppUserCreateParams createParams)
     {
@@ -73,8 +81,8 @@ public class AppUser : AggregateRoot
             CreatedAt = DateTime.UtcNow
         };
         user.AddDomainEvent(new UserCreatedDomainEvent(
-            user.Id, 
-            user.Email, 
+            user.Id,
+            user.Email,
             user.PhoneNumber,
             user.EmailConfirmed,
             user.Name,
@@ -84,7 +92,7 @@ public class AppUser : AggregateRoot
             user.Language));
         return user;
     }
-    
+
     public void UpdateAccountData(AppUserUpdateParams updateParams)
     {
         Guard.Against.Null(updateParams);
@@ -171,12 +179,7 @@ public class AppUser : AggregateRoot
 
     #endregion
 
-    public enum LanguageType
-    {
-        en,
-        ua,
-        ru
-    }
+ 
 
     private void EnsureActiveAccount()
     {
@@ -184,6 +187,29 @@ public class AppUser : AggregateRoot
             throw new InvalidOperationException("User is blocked");
         if (IsDeleted)
             throw new InvalidOperationException("User is deleted");
+    }
+
+    public void SetAvatar(string objectKey)
+    {
+        if (string.IsNullOrWhiteSpace(objectKey))
+            throw new ArgumentException("Avatar object key cannot be empty.", nameof(objectKey));
+
+        var normalizedKey = objectKey.Trim();
+
+        if (string.Equals(AvatarObjectKey, normalizedKey, StringComparison.Ordinal))
+            return;
+
+        AvatarObjectKey = normalizedKey;
+        UpdatedAt = DateTime.UtcNow;
+    }
+
+    public void ClearAvatar(DateTime updatedAtUtc)
+    {
+        if (AvatarObjectKey is null)
+            return;
+
+        AvatarObjectKey = null;
+        UpdatedAt = updatedAtUtc;
     }
 
     public bool VerifyPassword(string requestOldPassword)
