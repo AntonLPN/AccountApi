@@ -8,6 +8,7 @@ using Account.Infrastructure.Services;
 using Account.Infrastructure.Services.Email;
 using Account.Infrastructure.Services.ExternalProviders;
 using Ardalis.SharedKernel;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using IDomainEventDispatcher = Account.Domain.Interfaces.IDomainEventDispatcher;
 
@@ -37,5 +38,7 @@ public static class DependencyInjectionInfrastructure
         services.AddScoped<IOutboxEventPublisher, MassTransitOutboxEventPublisher>();
         //Domain
         services.AddScoped<IDomainEventDispatcher, DomainEventDispatcher>();
+        //Storage
+        services.AddObjectStorage(services.BuildServiceProvider().GetRequiredService<IConfiguration>());
     }
 }

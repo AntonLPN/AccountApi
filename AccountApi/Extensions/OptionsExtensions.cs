@@ -13,7 +13,13 @@ public static class OptionsExtensions
         builder.Services.Configure<RedisOptions>(builder.Configuration.GetSection("Redis"));
         builder.Services.Configure<AuthenticationOptions>(builder.Configuration.GetSection("Authentication"));
         builder.Services.Configure<AppUrlOptions>(builder.Configuration.GetSection("AppUrl"));
-
+        builder.Services
+            .AddOptions<ObjectStorageOptions>()
+            .Bind(builder.Configuration.GetSection(ObjectStorageOptions.SectionName))
+            .Validate(o => !string.IsNullOrWhiteSpace(o.Endpoint), "ObjectStorage:Endpoint is required")
+            .Validate(o => !string.IsNullOrWhiteSpace(o.AccessKey), "ObjectStorage:AccessKey is required")
+            .Validate(o => !string.IsNullOrWhiteSpace(o.SecretKey), "ObjectStorage:SecretKey is required")
+            .ValidateOnStart();
         return builder;
     }
 }
