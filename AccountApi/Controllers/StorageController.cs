@@ -1,5 +1,6 @@
 ﻿using System.Security.Claims;
 using Account.Application.Features.Storage.AddAvatar;
+using Account.Application.Features.Storage.GetAvatar;
 using AccountApi.Authorization;
 using AccountApi.Extensions;
 using MediatR;
@@ -27,6 +28,26 @@ public class StorageController(IMediator mediator) : ControllerBase
         var res = await mediator.Send(command, cancellationToken);
         if (res.IsSuccess)
             return Ok();
+        return this.HandleErrorResult(res);
+    }
+    
+    [AuthorizeJWT]
+    [HttpGet("get-avatar")]
+    public async Task<IActionResult> GetAvatar(CancellationToken cancellationToken = default)
+    {
+        if (!TryGetUserId(out var userId))
+            return Unauthorized();
+
+        var command = new GetAvatarCommand(userId);
+        var res = await mediator.Send(command, cancellationToken);
+        if (res.IsSuccess)
+        {
+            var avatarResult = res.Value;
+            return File(avatarResult.Content, avatarResult.ContentType, enableRangeProcessing: false);
+            // false (как для аватара): картинка профиля весит единицы или десятки килобайт 
+            //     — докачивать её по кускам или перематывать не нужно, она скачивается целиком за один запрос.
+            // true (актуально для тяжёлых файлов / медиа / больших архивов / в перспективе больших файлов)
+        }
         return this.HandleErrorResult(res);
     }
 
