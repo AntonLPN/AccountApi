@@ -1,5 +1,4 @@
 using System.Diagnostics.CodeAnalysis;
-using System.Text.Json.Nodes;
 using Account.Contracts.Common;
 
 namespace Account.Contracts.Events.External;

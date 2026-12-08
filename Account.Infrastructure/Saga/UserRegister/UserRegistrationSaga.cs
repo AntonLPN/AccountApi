@@ -1,7 +1,4 @@
 using System.Diagnostics.CodeAnalysis;
-using System.Text.Json;
-using System.Text.Json.Nodes;
-using Account.Contracts.Events.External;
 using Account.Contracts.Saga.UserRegisterSagaEvents.Commands;
 using Account.Contracts.Saga.UserRegisterSagaEvents.Events;
 using Account.Infrastructure.Persistence.SagaModels;
@@ -52,18 +49,6 @@ public class UserRegistrationSaga : MassTransitStateMachine<UserRegistrationSaga
                         Email = context.Message.Email,
                     }
                 )
-                .Publish(context =>
-                    new UserRegisteredIntegrationEvent() //use this event to send values to another microservice
-                    {
-                        CorrelationId = context.Saga.CorrelationId,
-                        UserId = context.Saga.UserId,
-                        Email = context.Saga.Email,
-                        PhoneNumber = context.Saga.PhoneNumber,
-                        IsEmailConfirmed = context.Message.IsEmailConfirmed,
-                        Name = context.Message.Name,
-                        Surname = context.Message.Surname,
-                        Language = context.Message.Language
-                    })
                 .TransitionTo(AwaitingWelcomeEmailSent));
         During(AwaitingWelcomeEmailSent,
             When(WelcomeEmailSentEvent).Then(context =>
