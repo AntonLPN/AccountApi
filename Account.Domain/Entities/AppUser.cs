@@ -203,13 +203,13 @@ public class AppUser : AggregateRoot
         UpdatedAt = DateTime.UtcNow;
     }
 
-    public void ClearAvatar(DateTime updatedAtUtc)
+    public void ClearAvatar()
     {
         if (AvatarObjectKey is null)
             return;
 
         AvatarObjectKey = null;
-        UpdatedAt = updatedAtUtc;
+        UpdatedAt = DateTime.UtcNow;
     }
 
     public bool VerifyPassword(string requestOldPassword)
@@ -230,6 +230,7 @@ public class AppUser : AggregateRoot
             return false;
         }
     }
+
 }
 
 public class AppUserUpdateParams
