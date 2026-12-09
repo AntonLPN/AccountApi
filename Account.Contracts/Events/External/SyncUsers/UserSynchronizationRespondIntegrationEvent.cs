@@ -5,7 +5,7 @@ namespace Account.Contracts.Events.External.SyncUsers;
 public class UserSynchronizationRespondIntegrationEvent
 {
     public Guid CorrelationId { get; set; }
-    public Guid? UserId { get; init; }
+    public Guid UserId { get; init; }
     public string Email { get; init; } = "";
     public string? PhoneNumber { get; set; }
     public bool IsEmailConfirmed { get; set; }
