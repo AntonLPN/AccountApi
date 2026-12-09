@@ -60,4 +60,8 @@
       </EmbeddedResource>
     </ItemGroup>
 
+    <ItemGroup>
+      <Folder Include="Consumers\External\" />
+    </ItemGroup>
+
 </Project>
