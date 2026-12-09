@@ -12,9 +12,9 @@ public class SyncUserRequestConsumer(
     ILogger<SyncUserRequestConsumer> logger,
     AppDbContext dbContext,
     IOutboxEventPublisher publisher)
-    : IConsumer<UserSynchronizationRespondIntegrationEvent>
+    : IConsumer<UserSynchronizationRequestedIntegrationEvent>
 {
-    public async Task Consume(ConsumeContext<UserSynchronizationRespondIntegrationEvent> context)
+    public async Task Consume(ConsumeContext<UserSynchronizationRequestedIntegrationEvent> context)
     {
         var user = await dbContext.AppUsers.AsNoTracking()
             .FirstOrDefaultAsync(u => u.Id == context.Message.UserId, context.CancellationToken);
@@ -28,6 +28,7 @@ public class SyncUserRequestConsumer(
 
         await publisher.AddOutboxEventAsync(new UserSynchronizationRespondIntegrationEvent()
         {
+            CorrelationId = context.Message.CorrelationId,
             UserId = context.Message.UserId,
             Email = user.Email,
             PhoneNumber = user.PhoneNumber,
