@@ -1,5 +1,4 @@
 using Account.Application.Extensions;
-using Account.Domain.Extensions;
 using Account.Infrastructure.Extensions;
 
 
@@ -11,7 +10,6 @@ public static class ServicesExtensions
     {
         services.AddInfrastructureServices();
         services.AddApplicationServices();
-        services.AddDomainServices();
 
         return services;
     }
