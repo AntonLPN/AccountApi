@@ -18,7 +18,7 @@ builder.Services.Configure<RouteOptions>(options => options.LowercaseUrls = true
 builder.Host.AddSerilogLogging();
 
 builder.AddOptions();
-builder.Services.AddMySqlDatabase(builder.Configuration);
+builder.Services.AddPostgresDatabase(builder.Configuration);
 builder.Services.AddAppAuthentication(builder.Configuration);
 builder.Services.AddMassTransitMessaging(builder.Configuration);
 builder.Services.AddRedis(builder.Configuration);
@@ -45,14 +45,6 @@ builder.Services.AddAntiforgery(options =>
         options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
     }
 });
-var mysqlConnectionString = builder.Configuration.GetSection("DbConfig").GetValue<string>("ConnectionString");
-builder.Services.AddHealthChecks()
-#pragma warning disable CS8604 // Possible null reference argument.
-    .AddMySql(mysqlConnectionString,
-#pragma warning restore CS8604 // Possible null reference argument.
-        name: "MySQL",
-        tags: ["db", "mysql"]);
-
 builder.Services.AddRateLimiter(limiter =>
 {
     limiter.AddFixedWindowLimiter(RateLimiterPolices.Fixed, options =>

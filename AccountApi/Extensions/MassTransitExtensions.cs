@@ -21,7 +21,7 @@ public static class MassTransitExtensions
                 .Assembly); //IConsumer implementations for MassTransit Outbox
             x.AddEntityFrameworkOutbox<AppDbContext>(o =>
             {
-                o.UseMySql();
+                o.UsePostgres();
                 o.UseBusOutbox();
                 o.QueryDelay = TimeSpan.FromSeconds(5);
                 o.QueryTimeout = TimeSpan.FromSeconds(30);
@@ -72,7 +72,7 @@ public static class MassTransitExtensions
         {
             r.ConcurrencyMode = ConcurrencyMode.Pessimistic;
             r.ExistingDbContext<AppDbContext>();
-            r.UseMySql();
+            r.UsePostgres();
         });
         x.AddSagaStateMachine<UserRegistrationSaga, UserRegistrationSagaState, UserRegistrationSagaDefinition>();
         x.AddSagaStateMachine<TwoFactorSaga, TwoFactorSagaState, TwoFactorSagaDefinition>();

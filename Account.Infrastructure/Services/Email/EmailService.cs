@@ -44,29 +44,33 @@ public class EmailService(
         msg.To.Add(new MailboxAddress(toEmail, toEmail));
         msg.Subject = subject;
         msg.Body = bodyBuilder.ToMessageBody();
-        return _emailRetryPolicy.ExecuteAsync(async () =>
+        return _emailRetryPolicy.ExecuteAsync(async ct =>
         {
             try
             {
-                return await SendMessageSmtp(msg, cancellationToken);
+                return await SendMessageSmtp(msg, ct);
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            {
+                throw;
             }
             catch (Exception e)
             {
                 logger.LogError(e, "An error occurred while sending email to {ToEmail}", toEmail);
                 throw; // Polly перехватит исключение и сделает повтор
             }
-        });
+        }, cancellationToken);
     }
 
     public async Task<bool> SendWelcomeEmail(string toEmail, CancellationToken cancellationToken = default)
     {
         var htmlTemplate = GetEmailTemplateAsync("WelcomeTemplate.html");
         ArgumentException.ThrowIfNullOrEmpty(htmlTemplate);
-        return await _emailRetryPolicy.ExecuteAsync(async () => await SendEmailAsync(
+        return await SendEmailAsync(
             toEmail,
             "Welcome to " + _emailConfig.OwnerName,
             htmlTemplate,
-            cancellationToken));
+            cancellationToken);
     }
 
     public async Task<bool> SendNewDeviceLoginEmail(SuspiciousDevice suspiciousDevice,
