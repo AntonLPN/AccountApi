@@ -5,18 +5,15 @@ namespace AccountApi.Extensions;
 
 public static class DataBaseExtensions
 {
-    public static IServiceCollection AddMySqlDatabase(this IServiceCollection services, IConfiguration configuration)
+    public static IServiceCollection AddPostgresDatabase(this IServiceCollection services, IConfiguration configuration)
     {
-        var connectionString = configuration.GetSection("DbConfig:ConnectionString").Value;
-        ArgumentException.ThrowIfNullOrEmpty(connectionString,
+        var connectionString = configuration["DbConfig:ConnectionString"];
+        ArgumentException.ThrowIfNullOrWhiteSpace(connectionString,
             "Database connection string configuration is missing or empty.");
-        // var version = configuration.GetSection("DbConfig:VersionMySql").Value;
-        // ArgumentException.ThrowIfNullOrEmpty(version, "Database version configuration is missing or empty.");
-        var serverVersion = ServerVersion.AutoDetect(connectionString); // in this case catch exception when use docker
-        services.AddDbContext<AppDbContext>(options =>
-            options.UseMySql(connectionString, serverVersion, mySqlOptions => { mySqlOptions.CommandTimeout(30); })
-        );
 
+        services.AddDbContext<AppDbContext>(options =>
+            options.UseNpgsql(connectionString, postgres => postgres.CommandTimeout(30)));
+        services.AddHealthChecks().AddNpgSql(connectionString, name: "postgres");
         return services;
     }
 }

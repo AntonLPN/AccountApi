@@ -32,7 +32,7 @@ services:
         ASPNETCORE_ENVIRONMENT: Development
         ASPNETCORE_URLS: "http://+:8080"
         Serilog__MinimumLevel__Default: Warning
-        DbConfig__ConnectionString: "server=mysql;port=3306;user=root;password=123456;database=AccountDb;"
+        DbConfig__ConnectionString: "Host=account-postgres;Port=5432;Username=postgres;Password=postgres;Database=AccountDb;"
         Authentication__Schemes__Bearer__Authority: "http://keycloak:8080/realms/account-api"
         Authentication__Schemes__Bearer__MetadataAddress: "http://keycloak:8080/realms/account-api/.well-known/openid-configuration"
         Authentication__Schemes__Bearer__ValidAudience: "account-api"
@@ -63,7 +63,7 @@ services:
  
       networks:
         - account-net
-        - observability-net # Shared network includes MySQL and observability services.
+        - observability-net # Shared network includes PostgreSQL and observability services.
 networks:
   account-net:
     driver: bridge
@@ -72,4 +72,5 @@ networks:
     name: observability-net
   
 volumes:
+    account-postgres-data:
     aspnet-data-protection-keys:

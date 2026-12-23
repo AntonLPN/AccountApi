@@ -1,4 +1,5 @@
 using Polly;
+using Polly.CircuitBreaker;
 
 namespace Account.Infrastructure.Configuration;
 
@@ -7,7 +8,7 @@ public static class PollyPolicies
     public static IAsyncPolicy<bool> GetEmailRetryPolicy()
     {
         return Policy
-            .Handle<Exception>()
+            .Handle<Exception>(exception => exception is not OperationCanceledException and not BrokenCircuitException)
             .OrResult<bool>(r => !r) // retry if the result is false
             .WaitAndRetryAsync(
                 retryCount: 3,
@@ -22,7 +23,7 @@ public static class PollyPolicies
     public static IAsyncPolicy<bool> GetEmailRetryWithCircuitBreaker()
     {
         var retryPolicy = Policy
-            .Handle<Exception>()
+            .Handle<Exception>(exception => exception is not OperationCanceledException and not BrokenCircuitException)
             .OrResult<bool>(r => !r)
             .WaitAndRetryAsync(
                 retryCount: 3,
@@ -30,7 +31,7 @@ public static class PollyPolicies
                     TimeSpan.FromSeconds(Math.Pow(2, attempt)));
 
         var circuitBreakerPolicy = Policy
-            .Handle<Exception>()
+            .Handle<Exception>(exception => exception is not OperationCanceledException and not BrokenCircuitException)
             .OrResult<bool>(r => !r)
             .CircuitBreakerAsync(
                 handledEventsAllowedBeforeBreaking: 5,
