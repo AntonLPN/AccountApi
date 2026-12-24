@@ -31,7 +31,7 @@ public class OtpCodeVerificationHandler(
         try
         {
             var user = await userRepository.FirstOrDefaultAsync(
-                new UserByEmailWithAuthorizedApiKeysSpec(normalizedEmail),
+                new UserByEmailSpec(normalizedEmail),
                 cancellationToken);
             if (user is null)
                 return Result<OtpConfirmationResult>.NotFound("User not found");
@@ -60,7 +60,6 @@ public class OtpCodeVerificationHandler(
             logger.LogInformation("OTP verification successful for user {UserId}", user.Id);
             return Result<OtpConfirmationResult>.Success(new OtpConfirmationResult()
             {
-                ApiKeys = user.ApiKeys.Select(k => k.KeyPrefix).ToList(),
                 Token = tokenResponse,
             });
         }

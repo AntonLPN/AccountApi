@@ -17,20 +17,5 @@ public class TestController(IAuthService authService, ILogger<TestController> lo
         logger.LogInformation("Test endpoint called");
         return Ok();
     }
-    
-    [AuthorizeApiKeyOnly]
-    [HttpGet("test-allow-only-api-key")]
-    public IActionResult TestApiKey()
-    {
-        var claims = User.Claims;
-        return Ok();
-    }
-    
-    [AuthorizeApiKeyOnly]
-    [HttpGet("test-allow")]
-    public IActionResult TestApiKeyAndJwt()
-    {
-        var claims = User.Claims;
-        return Ok();
-    }
+
 }

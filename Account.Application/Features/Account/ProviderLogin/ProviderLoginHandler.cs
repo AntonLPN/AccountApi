@@ -26,7 +26,7 @@ public class ProviderLoginHandler(
         ArgumentException.ThrowIfNullOrEmpty(email);
         try
         {
-            var user = await userRepository.FirstOrDefaultAsync(new UserByEmailWithAuthorizedApiKeysSpec(email), cancellationToken);
+            var user = await userRepository.FirstOrDefaultAsync(new UserByEmailSpec(email), cancellationToken);
             if (user is null)
                 return Result<ProviderLoginResult>.Unauthorized();
             var userToken = await authService.LoginAsync(email);
@@ -35,7 +35,6 @@ public class ProviderLoginHandler(
             logger.LogInformation("User {Email} logged in, login saga started", MaskedEmail.Create(email));
             return Result<ProviderLoginResult>.Success(new ProviderLoginResult
             {
-                ApiKeys = user.ApiKeys.Select(k => k.KeyPrefix).ToList(),
                 Token = userToken
             });
         }

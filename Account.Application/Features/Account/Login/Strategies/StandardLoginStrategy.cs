@@ -26,7 +26,6 @@ public class StandardLoginStrategy(
         return Result<LoginUserResult>.Success(new LoginUserResult
         {
             IsMfaRequired = false,
-            ApiKeys = user.ApiKeys.Select(k => k.KeyPrefix).ToList(),
             Token = tokenResponse
         });
     }

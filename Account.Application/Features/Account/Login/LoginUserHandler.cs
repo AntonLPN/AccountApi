@@ -16,7 +16,7 @@ public class LoginUserHandler(
     {
         var normalizedEmail = Email.Create(request.Email);
         var user = await userRepository.FirstOrDefaultAsync(
-            new UserByEmailWithAuthorizedApiKeysSpec(normalizedEmail), cancellationToken);
+            new UserByEmailSpec(normalizedEmail), cancellationToken);
 
         if (user is null)
             return Result<LoginUserResult>.NotFound("User not found");

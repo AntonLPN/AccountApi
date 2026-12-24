@@ -30,7 +30,7 @@ public class ChangePasswordByTokenHandler(
         try
         {
             var user = await userRepository.FirstOrDefaultAsync(
-                new UserByEmailWithAuthorizedApiKeysSpec(normalizedEmail), cancellationToken);
+                new UserByEmailSpec(normalizedEmail), cancellationToken);
             if (user == null)
             {
                 logger.LogWarning(

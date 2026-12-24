@@ -8,7 +8,6 @@ namespace Account.Infrastructure.Persistence;
 public class AppDbContext : DbContext
 {
     public DbSet<AppUser> AppUsers { get; set; } = null!;
-    public DbSet<ApiKey> ApiKeys { get; set; } = null!;
     public DbSet<LoginAudit> LoginAudits { get; set; } = null!;
     public DbSet<LogoutAudit> LogoutAudits { get; set; } = null!;
 
@@ -64,29 +63,7 @@ public class AppDbContext : DbContext
             entity.HasIndex(u => u.Email).IsUnique().HasDatabaseName("UX_AppUser_Email");
             entity.HasIndex(u => u.PhoneNumber).IsUnique().HasDatabaseName("UX_AppUser_PhoneNumber");
         });
-
-        builder.Entity<ApiKey>(entity =>
-        {
-            entity.HasKey(a => a.Id).HasName("PK_ApiKey");
-            entity.Property(e => e.UserId).HasMaxLength(255).HasColumnName("UserId");
-            entity.Property(e => e.HashApiKey).HasMaxLength(255).HasColumnName("Key").IsUnicode();
-            entity.Property(e => e.KeyPrefix).HasMaxLength(8).HasColumnName("KeyPrefix").IsUnicode();
-            entity.Property(e => e.IsAuthorize).HasColumnName("Authorize").IsRequired();
-            entity.Property(e => e.CreatedAt).HasColumnName("CreatedAt");
-            entity.Property(e => e.ExpiredAt).HasColumnName("ExpiredAt");
-            entity.Property(e => e.IsDeleted).HasColumnName("IsDeleted").HasDefaultValue(false);
-            entity.Property(e => e.DeletedAt).HasColumnName("DeletedAt");
-
-            entity.HasOne(a => a.AppUser)
-                .WithMany(u => u.ApiKeys)
-                .HasForeignKey(a => a.UserId)
-                .HasConstraintName("FK_AppUser_ApiKeys");
-
-            entity.HasIndex(a => a.HashApiKey)
-                .IsUnique()
-                .HasDatabaseName("UX_ApiKey_Key");
-        });
-
+        
         builder.Entity<UserRegistrationSagaState>(entity =>
         {
             entity.HasKey(s => s.CorrelationId);

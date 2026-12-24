@@ -50,15 +50,11 @@ public static class AuthenticationExtensions
                     ClockSkew = TimeSpan.FromMinutes(5)
                 };
 
-            })
-            .AddScheme<ApiKeyAuthSchemeOptions, ApiKeyAuthHandler>(AuthPolicies.ApiKeyOnly, _ => { });
+            });
 
         services.AddAuthorizationBuilder()
             .AddPolicy(AuthPolicies.TokenOnly, policy => policy
                 .AddAuthenticationSchemes("Bearer")
-                .RequireAuthenticatedUser())
-            .AddPolicy(AuthPolicies.ApiKeyOnly, policy => policy
-                .AddAuthenticationSchemes(AuthPolicies.ApiKeyOnly)
                 .RequireAuthenticatedUser())
             //for /verify-otp
             .AddPolicy(AuthPolicies.PreAuthOnly, policy => policy

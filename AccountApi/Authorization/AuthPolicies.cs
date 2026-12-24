@@ -6,7 +6,6 @@ public static class AuthPolicies
 {
     public const string PreAuthOnly = "MfaPreAuthOnlyPolicy";
     public const string MfaRequired = "MfaRequiredPolicy";
-    public const string ApiKeyOnly = "ApiKeyOnlyPolicy";
     public const string TokenOnly = "TokenOnlyPolicy";
 }
 
@@ -31,14 +30,6 @@ public class PreAuthOnlyAttribute : AuthorizeAttribute
 public class AuthorizeMfaRequiredAttribute : AuthorizeAttribute
 {
     public AuthorizeMfaRequiredAttribute() : base(AuthPolicies.MfaRequired)
-    {
-    }
-}
-
-[AttributeUsage(AttributeTargets.Class | AttributeTargets.Method)]
-public class AuthorizeApiKeyOnlyAttribute: AuthorizeAttribute
-{
-    public AuthorizeApiKeyOnlyAttribute() : base(AuthPolicies.ApiKeyOnly)
     {
     }
 }

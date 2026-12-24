@@ -3,7 +3,6 @@ using System.Security.Cryptography;
 using System.Text;
 using Account.Domain.DTOs;
 using Account.Domain.Events;
-using Account.Domain.Models;
 using Ardalis.GuardClauses;
 using Microsoft.EntityFrameworkCore;
 using OtpNet;
@@ -41,7 +40,6 @@ public class AppUser : AggregateRoot
     public bool IsDeleted { get; set; }
 
     // Navigation properties
-    public ICollection<ApiKey> ApiKeys { get; set; } = [];
     public ICollection<LoginAudit> LoginAudits { get; set; } = [];
     public ICollection<LogoutAudit> LogoutAudits { get; set; } = [];
     public ICollection<OtpSessions> OtpSessions { get; set; } = [];
