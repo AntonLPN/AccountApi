@@ -1,13 +1,11 @@
 using System.Security.Claims;
 using Account.Application.Features.Account.AccountInfo;
 using Account.Application.Features.Account.ChangePassword;
-using Account.Application.Features.Account.ConfirmEmail;
 using Account.Application.Features.Account.UpdateAccountData;
 using AccountApi.Authorization;
 using AccountApi.Extensions;
 using AccountApi.Models.RequestModels;
 using MediatR;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AccountApi.Controllers;
@@ -17,18 +15,6 @@ namespace AccountApi.Controllers;
 [Produces("application/json")]
 public class AccountController(IMediator mediator) : ControllerBase
 {
-    
-    [AllowAnonymous]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [HttpGet("verify-email")]
-    public async Task<IActionResult> ConfirmEmail([FromQuery] string token)
-    {
-        var cmd = new ConfirmEmailByTokenCommand(token);
-        var res = await mediator.Send(cmd);
-        if (!res.IsSuccess)
-            return BadRequest(res.Errors);
-        return Redirect(res.IsSuccess ? "/email-verified.html" : "/email-verification-failed.html");
-    }
     
     [AuthorizeJWT]
     [ProducesResponseType(StatusCodes.Status200OK)]
