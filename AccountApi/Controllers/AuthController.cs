@@ -1,9 +1,6 @@
 using System.Security.Claims;
-using Account.Application.Features.Account.ChangePassword;
 using Account.Application.Features.Account.ChangePassword.ChangePasswordByToken;
 using Account.Application.Features.Account.ConfirmEmail;
-using Account.Application.Features.Account.CreateApiKey;
-using Account.Application.Features.Account.DeleteApiKey;
 using Account.Application.Features.Account.ForgotPassword;
 using Account.Application.Features.Account.Login;
 using Account.Application.Features.Account.Logout;
@@ -18,7 +15,6 @@ using AccountApi.Authorization;
 using AccountApi.Extensions;
 using AccountApi.Helpers;
 using AccountApi.Models.RequestModels;
-using AccountApi.Models.ResponseModels;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -323,46 +319,6 @@ public class AuthController(IMediator mediator) : ControllerBase
         return Ok(res.Value);
     }
 
-    [AuthorizeJWT]
-    [HttpPost("create-api-key")]
-    [ProducesResponseType(typeof(CreateApiKeyResponse), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> CreateApiKey(CancellationToken cancellationToken = default)
-    {
-        var emailClaim = User.FindFirst("email")?.Value;
-        if (string.IsNullOrWhiteSpace(emailClaim))
-            return BadRequest("User not found");
-        var cmd = new CreateApiKeyCommand(emailClaim);
-        var res = await mediator.Send(cmd, cancellationToken);
-        if (!res.IsSuccess)
-            return BadRequest(res.Errors);
-
-        return Ok(new CreateApiKeyResponse
-        {
-            ApiKey = res.Value
-        });
-    }
-
-    [AuthorizeJWT]
-    [HttpPost("delete-api-key")]
-    [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> DeleteApiKey([FromBody] DeleteApiKeyRequest model,
-        CancellationToken cancellationToken = default)
-    {
-        var emailClaim = User.FindFirst("email")?.Value;
-        if (string.IsNullOrWhiteSpace(emailClaim))
-            return BadRequest("User not found");
-        var cmd = new DeleteApiKeyCommand(emailClaim, model.ApiKey);
-        var res = await mediator.Send(cmd, cancellationToken);
-        if (!res.IsSuccess)
-            return BadRequest(res.Errors);
-        return res.Value switch
-        {
-            false => BadRequest("Api key not found"),
-            true => Ok()
-        };
-    }
 
     private void SetRefreshTokenCookie(string? refreshToken)
     {
