@@ -5,7 +5,6 @@ using Account.Application.Features.Account.ChekEmailAvailability;
 using Account.Application.Features.Account.ConfirmEmail;
 using Account.Application.Features.Account.IsEmailVerified;
 using Account.Application.Features.Account.SendEmailVerification;
-using Account.Application.Features.Account.Setup2Fa;
 using Account.Application.Features.Account.UpdateAccountData;
 using AccountApi.Authorization;
 using AccountApi.Extensions;
@@ -133,25 +132,7 @@ public class AccountController(IMediator mediator) : ControllerBase
         return Ok(resInfo.Value);
     }
 
-    [AuthorizeJWT]
-    [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [HttpPatch("2fa/setup")]
-    public async Task<IActionResult> Enable2FaSetup([FromBody] Enable2FaSetupRequest model)
-    {
-        var email = User.FindFirst("email")?.Value;
-        if (string.IsNullOrWhiteSpace(email))
-            return NotFound("Email in credentials not found");
-
-        var cmd = new Setup2FaCommand(email, model.IsEnableTwoFactor);
-        var res = await mediator.Send(cmd);
-        if (!res.IsSuccess)
-            return BadRequest(res.Errors);
-
-        return Ok();
-    }
-
+    
     [AuthorizeJWT]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
