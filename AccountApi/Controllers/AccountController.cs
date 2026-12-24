@@ -4,7 +4,6 @@ using Account.Application.Features.Account.ChangePassword;
 using Account.Application.Features.Account.ChekEmailAvailability;
 using Account.Application.Features.Account.ConfirmEmail;
 using Account.Application.Features.Account.IsEmailVerified;
-using Account.Application.Features.Account.SendEmailVerification;
 using Account.Application.Features.Account.UpdateAccountData;
 using AccountApi.Authorization;
 using AccountApi.Extensions;
@@ -34,26 +33,7 @@ public class AccountController(IMediator mediator) : ControllerBase
 
         return Ok(new ChekEmailAvailabilityResponse { IsAvailable = res.Value });
     }
-
-    [Authorize]
-    [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [HttpGet("send-email-verification-link")]
-    public async Task<IActionResult> SendEmailVerification()
-    {
-        var email = User.FindFirst("email")?.Value;
-        if (string.IsNullOrWhiteSpace(email))
-            return NotFound("Email in credentials not found");
-
-        var cmd = new SendEmailVerificationCommand(email);
-        var res = await mediator.Send(cmd);
-        if (!res.IsSuccess)
-            return BadRequest(res.Errors);
-
-        return Ok("Check your email for verification link");
-    }
-
-
+    
     [AllowAnonymous]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [HttpGet("verify-email")]
